@@ -153,7 +153,12 @@ function BookingWidget({ experience, cartItems, onAddToCart, t = (key, params = 
     const d = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), i + 1)
     return d >= today ? d : null
   }).filter(Boolean)
-  const selectedDate = days.find((d) => dateKey(d) === selDateKey) || days[0]
+  const selectedDateTimestamp = (days.find((d) => dateKey(d) === selDateKey) || days[0])?.getTime()
+  // Avoid triggering cart synchronization again when only ticket quantities change.
+  const selectedDate = useMemo(
+    () => selectedDateTimestamp === undefined ? undefined : new Date(selectedDateTimestamp),
+    [selectedDateTimestamp],
+  )
   const selectedDateKey = selectedDate ? dateKey(selectedDate) : ''
   const prices = getPricesForSlot(experience, selectedDate)
   const basePrices = getBasePricesForSlot(experience, selectedDate)
