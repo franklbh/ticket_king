@@ -1,4 +1,5 @@
 import json
+import logging
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -20,6 +21,7 @@ except ModuleNotFoundError:
     stripe_lib = None
 
 router = APIRouter(prefix="/stripe", tags=["stripe"])
+logger = logging.getLogger(__name__)
 
 
 def _stripe():
@@ -64,16 +66,27 @@ async def create_payment_intent(req: PaymentIntentRequest):
     else:
         raise HTTPException(status_code=400, detail="Reservation is required.")
 
-    intent = s.PaymentIntent.create(
-        amount=req.amount,
-        currency="cad",
-        description=req.description,
-        metadata={
-            "order_id": order["id"] if order else req.order_id,
-            "order_number": order["orderNumber"] if order else "",
-        },
-        payment_method_types=["card"],
-    )
+    try:
+        # Stripe manages eligible payment methods in the Dashboard. Current API
+        # versions reject payment_method_types on PaymentIntent creation.
+        intent = s.PaymentIntent.create(
+            amount=req.amount,
+            currency="cad",
+            description=req.description,
+            metadata={
+                "order_id": order["id"] if order else req.order_id,
+                "order_number": order["orderNumber"] if order else "",
+            },
+        )
+    except s.StripeError as exc:
+        logger.error(
+            "Stripe PaymentIntent creation failed: type=%s code=%s request_id=%s",
+            type(exc).__name__, getattr(exc, "code", None), getattr(exc, "request_id", None),
+        )
+        raise HTTPException(
+            status_code=502,
+            detail="Unable to initialize card payment. Please try again or contact support.",
+        ) from exc
     order = await attach_payment(
         order["id"],
         provider="stripe",
