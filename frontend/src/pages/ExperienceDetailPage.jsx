@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
 import HeaderActions from '../components/HeaderActions'
 import { allExperiences } from '../data/experiences'
@@ -344,7 +345,7 @@ function BookingWidget({ experience, cartItems, onAddToCart, t = (key, params = 
   }, [selectedDateKey, experience.id])
 
   return (
-    <div className="bw-widget">
+    <div className="bw-widget" id="booking" style={{ scrollMarginTop: 100 }}>
       <div className="bw-inner">
         <div className="bw-head">{t('selectDateSession')}</div>
 
@@ -538,6 +539,7 @@ function ExperienceDetailPage({
   selectedLang,
   t,
 }) {
+  const location = useLocation()
   const [showVideo, setShowVideo] = useState(false)
   const [lightboxIdx, setLightboxIdx] = useState(null)
   const [showAllGallery, setShowAllGallery] = useState(false)
@@ -548,8 +550,15 @@ function ExperienceDetailPage({
   const demoVideo = experience.demoVideos?.[videoLanguage] || experience.demoVideo
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [experience.id])
+    const frame = window.requestAnimationFrame(() => {
+      if (location.hash === '#booking') {
+        document.getElementById('booking')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [experience.id, location.hash, bookingBeforeDetails])
 
   useEffect(() => {
     const query = window.matchMedia('(max-width: 768px)')

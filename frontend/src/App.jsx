@@ -1176,6 +1176,7 @@ function App() {
               newsletterEmail={newsletterEmail}
               newsletterMessage={newsletterMessage}
               buyTicketsOpen={showBuyTicketsPicker}
+              onBookExperience={(experience) => navigate(`${experienceRoute(experience)}#booking`)}
               onBuyTicket={startBookingWithAuth}
               onCloseBuyTickets={closeBuyTicketsRoute}
               onGoHome={backToMain}

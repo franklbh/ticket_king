@@ -22,7 +22,7 @@ function ExperienceCard({ exp, onSelect, onBook, t }) {
       onClick={() => onSelect(exp)}
       role="button"
       tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onSelect(exp) }}
+      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onSelect(exp) } }}
       aria-label={`View details for ${exp.title}`}
     >
       {/* Image */}
@@ -90,6 +90,7 @@ function MarketingPage({
   newsletterEmail,
   newsletterMessage,
   buyTicketsOpen = false,
+  onBookExperience,
   onBuyTicket,
   onCloseBuyTickets,
   onGoHome,
@@ -261,7 +262,7 @@ function MarketingPage({
         </div>
         <div className="vr-exp-grid">
           {(localizedExperiences || []).filter((e) => e.category === 'vr-show').map((exp) => (
-            <ExperienceCard key={exp.id} exp={exp} onSelect={onSelectExperience} onBook={onSelectExperience} t={t} />
+            <ExperienceCard key={exp.id} exp={exp} onSelect={onSelectExperience} onBook={onBookExperience} t={t} />
           ))}
         </div>
       </section>
@@ -282,7 +283,7 @@ function MarketingPage({
         </div>
         <div className="vr-exp-grid">
           {(localizedExperiences || []).filter((e) => e.category === 'arcade').map((exp) => (
-            <ExperienceCard key={exp.id} exp={exp} onSelect={onSelectExperience} onBook={onSelectExperience} t={t} />
+            <ExperienceCard key={exp.id} exp={exp} onSelect={onSelectExperience} onBook={onBookExperience} t={t} />
           ))}
         </div>
       </section>
