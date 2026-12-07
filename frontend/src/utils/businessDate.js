@@ -27,3 +27,8 @@ export function isoDate(date) {
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+// One-off venue closure; do not apply this to Christmas in other years.
+export function isChristmasClosure(date) {
+  return isoDate(date) === '2026-12-25'
+}

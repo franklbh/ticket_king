@@ -36,7 +36,7 @@ import {
 } from './utils/pricing'
 import { formatSlotTicketTypes, minQtyForTicket } from './utils/tickets'
 import { formatNorthAmericanPhone, isReasonableName, isReasonablePhone, isStrictEmail } from './utils/validation'
-import { businessCurrentMonthStart, businessTodayDate, isoDate } from './utils/businessDate'
+import { businessCurrentMonthStart, businessTodayDate, isChristmasClosure, isoDate } from './utils/businessDate'
 
 const BACKEND_EVENT_SLUGS = {
   'terracotta-warriors': 'terracotta-warriors',
@@ -478,13 +478,15 @@ function App() {
     const dates = Array.from({ length: daysInMonth }, (_, idx) => {
       const day = idx + 1
       const date = new Date(year, month, day)
-      const isPast = date < today
+      const christmasClosure = isChristmasClosure(date)
+      const isPast = date < today || christmasClosure
       const dayPrices = getPricesForSlot(bookingExperience, date)
       return {
         day,
         date,
         key: `${year}-${month}-${day}`,
         disabled: isPast,
+        christmasClosure,
         price: isPast ? undefined : dayPrices.adult,
         level: isPast ? undefined : (getSlotPricePeriod(bookingExperience, date) === 'weekend' ? 'peak' : 'normal'),
       }

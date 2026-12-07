@@ -13,7 +13,7 @@ import {
   isTerracottaTuesdayDiscountEligible,
 } from '../utils/pricing'
 import { formatSlotTicketTypes, ticketKeyFromLabel } from '../utils/tickets'
-import { businessTodayDate, isoDate } from '../utils/businessDate'
+import { businessTodayDate, isChristmasClosure, isoDate } from '../utils/businessDate'
 
 /* ── Helpers ── */
 function Stars({ rating, size = 14 }) {
@@ -151,7 +151,7 @@ function BookingWidget({ experience, cartItems, onAddToCart, t = (key, params = 
   const monthStartDay = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), 1).getDay()
   const days = Array.from({ length: new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + 1, 0).getDate() }, (_, i) => {
     const d = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), i + 1)
-    return d >= today ? d : null
+    return d >= today && !isChristmasClosure(d) ? d : null
   }).filter(Boolean)
   const selectedDateTimestamp = (days.find((d) => dateKey(d) === selDateKey) || days[0])?.getTime()
   // Avoid triggering cart synchronization again when only ticket quantities change.
@@ -204,13 +204,15 @@ function BookingWidget({ experience, cartItems, onAddToCart, t = (key, params = 
     ...Array.from({ length: monthStartDay }, (_, idx) => ({ key: `blank-${idx}`, blank: true })),
     ...Array.from({ length: new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + 1, 0).getDate() }, (_, i) => {
       const d = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), i + 1)
-      const disabled = d < today
+      const christmasClosure = isChristmasClosure(d)
+      const disabled = d < today || christmasClosure
       const weekend = getSlotPricePeriod(experience, d) === 'weekend'
       return {
         key: dateKey(d),
         date: d,
         day: i + 1,
         disabled,
+        christmasClosure,
         price: getPricesForSlot(experience, d).adult ?? 37.95,
         best: !weekend,
       }
@@ -373,18 +375,22 @@ function BookingWidget({ experience, cartItems, onAddToCart, t = (key, params = 
               return (
                 <button
                   key={cell.key}
-                  className={`bw-cal-day ${selected ? 'bw-cal-sel' : ''} ${cell.disabled ? 'bw-cal-disabled' : ''}`}
+                  className={`bw-cal-day ${selected ? 'bw-cal-sel' : ''} ${cell.disabled ? 'bw-cal-disabled' : ''} ${cell.christmasClosure ? 'calendar-christmas-closed' : ''}`}
+                  title={cell.christmasClosure ? t('christmasClosed') : undefined}
+                  aria-label={cell.christmasClosure ? `${cell.key}: ${t('christmasClosed')}` : undefined}
                   onClick={() => !cell.disabled && setSelDateKey(cell.key)}
                   disabled={cell.disabled}
                   type="button"
                 >
                   <span className="bw-cal-num">{cell.day}</span>
+                  {cell.christmasClosure && <span className="calendar-holiday-emoji" aria-hidden="true">🎄</span>}
                   {!cell.disabled && <span className="bw-cal-price">${Math.round(cell.price)}</span>}
                   {!cell.disabled && <span className={`bw-cal-line ${cell.best ? 'best' : 'low'}`} />}
                 </button>
               )
             })}
           </div>
+          {calendarCells.some((cell) => cell.christmasClosure) && <p className="calendar-holiday-note">🎄 {t('christmasClosed')}</p>}
           <div className="bw-calendar-legend">
             <span><i className="best" />{t('bestPrice')}</span>
             <span><i className="low" />{t('lowAvailability')}</span>

@@ -427,16 +427,19 @@ function BookingPage({
                   {visibleDateGrid.map((date) => date.blank ? <span key={date.key} /> : (
                     <button
                       key={date.key}
-                      className={`${date.disabled ? 'disabled' : ''} ${selectedDate?.key === date.key ? 'selected' : ''} ${badge(date.level)}`}
+                      className={`${date.disabled ? 'disabled' : ''} ${selectedDate?.key === date.key ? 'selected' : ''} ${badge(date.level)} ${date.christmasClosure ? 'calendar-christmas-closed' : ''}`}
+                      title={date.christmasClosure ? t('christmasClosed') : undefined}
+                      aria-label={date.christmasClosure ? `2026-12-25: ${t('christmasClosed')}` : undefined}
                       disabled={date.disabled}
                       onClick={() => { setSelectedDate(date); setSelectedTime(null) }}
                       type="button"
                     >
                       <strong>{date.day}</strong>
-                      <small>{date.price ? `$${Math.round(date.price)}` : '-'}</small>
+                      <small>{date.christmasClosure ? <span aria-hidden="true">🎄</span> : date.price ? `$${Math.round(date.price)}` : '-'}</small>
                     </button>
                   ))}
                 </div>
+                {visibleDateGrid.some((date) => date.christmasClosure) && <p className="calendar-holiday-note">🎄 {t('christmasClosed')}</p>}
                 <div className="btk-legend"><span className="best" />{t('bestPrice')} <span className="low" />{t('lowAvailability')}</div>
               </div>
 

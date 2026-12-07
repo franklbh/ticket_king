@@ -15,6 +15,7 @@ from app.schemas.public import AvailableSlotRead, SlotTicketTypeRead
 ACTIVE_ORDER_STATUSES = {"pending", "paid", "completed"}
 ACTIVE_PAYMENT_STATUSES = {"pending", "paid", "processing", "authorized"}
 CATALOG_CACHE_SECONDS = 60
+CLOSED_BUSINESS_DATES = {date(2026, 12, 25)}
 
 
 class PublicCatalogService:
@@ -27,12 +28,14 @@ class PublicCatalogService:
         return await asyncio.to_thread(self._available_slots_sync, event_id_or_slug, slot_date)
 
     def _available_slots_sync(self, event_id_or_slug: str, slot_date: str) -> list[AvailableSlotRead]:
+        target_date = self._parse_date(slot_date)
+        if target_date in CLOSED_BUSINESS_DATES:
+            return []
         if SessionLocal is None:
             raise HTTPException(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Database connection is not configured.",
             )
-        target_date = self._parse_date(slot_date)
         with SessionLocal() as db:
             catalog = self._catalog_snapshot_sync(db)
             event = self._event_from_catalog(catalog["events"], event_id_or_slug)

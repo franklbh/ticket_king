@@ -17712,3 +17712,22 @@ body:has(.btk-page) .topbar {
   .ad-popup-indicator { transition: none; }
   .ad-popup-indicator-fill { animation: none; }
 }
+
+.bw-cal-day.calendar-christmas-closed,
+.btk-calendar button.calendar-christmas-closed {
+  opacity: 1;
+  color: #64748b;
+  background: #f0f7f3;
+  border: 1px dashed #9dbbab;
+  cursor: not-allowed;
+}
+.calendar-holiday-emoji { font-size: 16px; line-height: 1.2; }
+.calendar-holiday-note {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f0f7f3;
+  color: #365b46;
+  font-size: 12px;
+  line-height: 1.5;
+}
