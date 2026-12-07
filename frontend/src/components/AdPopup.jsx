@@ -1,7 +1,16 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import awardChineseImage from '../picture/promotion_CN.jpg'
+import awardEnglishImage from '../picture/promotion_EN.jpg'
 import terracottaAdImage from '../picture/terracotta/1.jpg'
 
 function AdPopup({ languages, onBook, onClose, selectedLang, setSelectedLang, t }) {
+  const [showAward, setShowAward] = useState(false)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setShowAward((current) => !current), 2000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape') onClose()
@@ -13,17 +22,17 @@ function AdPopup({ languages, onBook, onClose, selectedLang, setSelectedLang, t 
   return (
     <div className="ad-popup-overlay" role="presentation" onClick={onClose}>
       <section
-        className="ad-popup"
+        className={`ad-popup${showAward ? ' ad-popup--award' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="ad-popup-title"
+        aria-label={showAward ? t('awardPromoTitle') : t('adTitle')}
         onClick={(event) => event.stopPropagation()}
       >
         <button className="ad-popup-close" type="button" aria-label={t('close')} onClick={onClose}>
           <i className="fa fa-times" />
         </button>
 
-        <div className="ad-popup-media">
+        <div className="ad-popup-media" aria-hidden={showAward} inert={showAward}>
           <img src={terracottaAdImage} alt="" />
           <div className="ad-popup-media-shade" />
           <div className="ad-popup-brand">
@@ -34,7 +43,7 @@ function AdPopup({ languages, onBook, onClose, selectedLang, setSelectedLang, t 
           </div>
         </div>
 
-        <div className="ad-popup-content">
+        <div className="ad-popup-content" aria-hidden={showAward} inert={showAward}>
           <div className="ad-popup-lang" aria-label="Language">
             {languages.map((language) => (
               <button
@@ -66,6 +75,26 @@ function AdPopup({ languages, onBook, onClose, selectedLang, setSelectedLang, t 
               {t('adLater')}
             </button>
           </div>
+        </div>
+        {showAward && (
+          <div className="ad-popup-award">
+            <img
+              src={selectedLang.code.startsWith('zh') ? awardChineseImage : awardEnglishImage}
+              alt={t('awardPromoTitle')}
+            />
+          </div>
+        )}
+        <div className="ad-popup-pagination" aria-label={t('promoMessages')}>
+          {[false, true].map((isAward) => (
+            <span
+              key={String(isAward)}
+              className={`ad-popup-indicator${showAward === isAward ? ' active' : ''}`}
+              aria-current={showAward === isAward ? 'true' : undefined}
+              aria-label={isAward ? t('awardPromoTitle') : t('adTitle')}
+            >
+              {showAward === isAward && <span key={String(showAward)} className="ad-popup-indicator-fill" />}
+            </span>
+          ))}
         </div>
       </section>
     </div>

@@ -125,7 +125,22 @@ function initialTicketCounts() {
 function App() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [selectedLang, setSelectedLang] = useState(languages[0])
+  const [selectedLang, setSelectedLang] = useState(() => {
+    try {
+      const savedCode = localStorage.getItem('wearevr_language')
+      return languages.find((language) => language.code === savedCode) || languages[0]
+    } catch {
+      return languages[0]
+    }
+  })
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('wearevr_language', selectedLang.code)
+    } catch {
+      // Keep language switching available when browser storage is disabled.
+    }
+  }, [selectedLang.code])
   const [step, setStep] = useState('date')
   const [calendarMonth, setCalendarMonth] = useState(businessCurrentMonthStart)
   const [selectedDate, setSelectedDate] = useState(null)

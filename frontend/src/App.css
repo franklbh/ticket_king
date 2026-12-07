@@ -17647,3 +17647,68 @@ body:has(.btk-page) .topbar {
     max-width: calc(100vw - 88px) !important;
   }
 }
+
+/* Keep the carousel dimensions stable while showing the complete award poster. */
+.ad-popup--award > .ad-popup-media,
+.ad-popup--award > .ad-popup-content {
+  visibility: hidden;
+}
+
+.ad-popup-award {
+  position: absolute;
+  inset: 0 0 36px;
+  display: flex;
+  justify-content: center;
+  background: #fff8ed;
+}
+
+.ad-popup-award img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ad-popup-pagination {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  background: #fff8ed;
+}
+
+.ad-popup-indicator {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: width 0.2s ease;
+}
+
+.ad-popup-indicator.active {
+  width: 32px;
+}
+
+.ad-popup-indicator-fill {
+  position: absolute;
+  inset: 0;
+  background: #2563eb;
+  transform-origin: left;
+  animation: adSlideProgress 2s linear both;
+}
+
+@keyframes adSlideProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-popup-indicator { transition: none; }
+  .ad-popup-indicator-fill { animation: none; }
+}
